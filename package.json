@@ -10,6 +10,7 @@
     "contract:emit": "prisma contract emit",
     "auth:generate": "npm --prefix .prisma7 exec -- prisma generate",
     "seed:demo": "tsx scripts/seed-demo-user.ts",
+    "test": "tsx --test src/lib/safe-next.test.ts src/lib/booking-request.test.ts",
     "studio": "prisma studio --no-browser"
   },
   "dependencies": {
@@ -28,7 +29,8 @@
     "pg": "^8.23.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
-    "temporal-polyfill": "^1.0.9"
+    "temporal-polyfill": "^1.0.9",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@prisma/prisma7": "^7.10.1",

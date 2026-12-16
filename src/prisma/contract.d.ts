@@ -18,7 +18,7 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'36acb432f0d1bf263475085f2ececdecec0e26ce56cf7a52ca28e484fa6c0f04'>;
+  StorageHashBase<'a8ab8581492e3b4c6bad782c9c991e732b6f0232fb5ec497600a922ab39a4432'>;
 export type ExecutionHash =
   ExecutionHashBase<'2efb6e5be635015336bc3a24f14f8b6c1fe636996b4885bcff11c399f1400b7e'>;
 export type ProfileHash =
@@ -345,6 +345,7 @@ export namespace Models {
     bookingDate: FieldOutputTypes['public']['Booking']['bookingDate'];
     createdAt: FieldOutputTypes['public']['Booking']['createdAt'];
     id: FieldOutputTypes['public']['Booking']['id'];
+    price: FieldOutputTypes['public']['Booking']['price'];
     seatId: FieldOutputTypes['public']['Booking']['seatId'];
     status: FieldOutputTypes['public']['Booking']['status'];
     updatedAt: FieldOutputTypes['public']['Booking']['updatedAt'];
@@ -477,6 +478,12 @@ type ContractBase = Omit<
                     readonly kind: 'function';
                     readonly expression: 'autoincrement()';
                   };
+                  readonly many: false;
+                };
+                readonly price: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
                   readonly many: false;
                 };
                 readonly seatId: {
@@ -1203,6 +1210,10 @@ type ContractBase = Omit<
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
               };
+              readonly price: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
               readonly seatId: {
                 readonly nullable: false;
                 readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
@@ -1251,6 +1262,7 @@ type ContractBase = Omit<
                 readonly bookingDate: { readonly column: 'bookingDate' };
                 readonly createdAt: { readonly column: 'createdAt' };
                 readonly id: { readonly column: 'id' };
+                readonly price: { readonly column: 'price' };
                 readonly seatId: { readonly column: 'seatId' };
                 readonly status: { readonly column: 'status' };
                 readonly updatedAt: { readonly column: 'updatedAt' };

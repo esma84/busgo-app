@@ -111,10 +111,14 @@ model Booking {
   id          Int           @id @default(autoincrement())
   bookingDate DateTime
   status      BookingStatus @default(pending)
+  price       Int
   user        User          @relation(fields: [userId], references: [id])
   userId      String
   seat        Seat          @relation(fields: [seatId], references: [id])
   seatId      Int
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
+
+  @@index([userId])
+  @@index([seatId])
 }

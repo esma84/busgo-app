@@ -1,6 +1,7 @@
 "use client";
 
 import { authClient } from "@/src/lib/auth-client";
+import { safeNextPath } from "@/src/lib/safe-next";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -27,8 +28,8 @@ export default function LoginPage() {
       return;
     }
 
-    const next = new URLSearchParams(window.location.search).get("next");
-    router.push(next?.startsWith("/") ? next : "/search");
+    const next = safeNextPath(new URLSearchParams(window.location.search).get("next"));
+    router.push(next);
   }
 
   return (

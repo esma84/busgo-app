@@ -23,6 +23,7 @@ function money(value: number) {
 
 export function TicketReceipt({ bookings }: { bookings: Reservation[] }) {
   const first = bookings[0];
+  if (!first) return null;
   const seats = [...bookings].sort(
     (a, b) => Number(a.seatNumber) - Number(b.seatNumber) || a.seatNumber.localeCompare(b.seatNumber),
   );

@@ -36,23 +36,29 @@ export default function SearchPage() {
     setMessage("");
 
     const params = new URLSearchParams({ from, to, date });
-    const response = await fetch(`/api/busses/search?${params}`);
-    const body = (await response.json()) as {
-      buses?: BusResult[];
-      error?: string;
-    };
+    try {
+      const response = await fetch(`/api/buses/search?${params}`);
+      const body = (await response.json()) as {
+        buses?: BusResult[];
+        error?: string;
+      };
+      setSearched(true);
+      if (!response.ok) {
+        setBuses([]);
+        setMessage(body.error ?? "Arama yapılamadı.");
+        return;
+      }
 
-    setPending(false);
-    setSearched(true);
-    if (!response.ok) {
+      setBuses(body.buses ?? []);
+      if ((body.buses ?? []).length === 0) {
+        setMessage("Bu güzergâh ve tarihte sefer yok.");
+      }
+    } catch {
       setBuses([]);
-      setMessage(body.error ?? "Arama yapılamadı.");
-      return;
-    }
-
-    setBuses(body.buses ?? []);
-    if ((body.buses ?? []).length === 0) {
-      setMessage("Bu güzergâh ve tarihte sefer yok.");
+      setSearched(true);
+      setMessage("Arama yapılamadı.");
+    } finally {
+      setPending(false);
     }
   }
 

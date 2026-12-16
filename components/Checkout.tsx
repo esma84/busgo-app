@@ -50,27 +50,32 @@ export function Checkout({ busId, seats }: { busId: string; seats: string }) {
   async function confirm() {
     setPending(true);
     setError("");
-    const response = await fetch("/api/bookings", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ busId: Number(busId), seatIds }),
-    });
-    setPending(false);
-    if (response.status === 401) {
-      window.location.href = `/login?next=${encodeURIComponent(next)}`;
-      return;
-    }
-    const body = (await response.json()) as { error?: string; bookings?: { id: number }[] };
-    if (!response.ok) {
-      setError(body.error ?? "Rezervasyon alınamadı.");
-      return;
-    }
-    const ids = (body.bookings ?? []).map((booking) => booking.id).filter((id) => Number.isInteger(id));
-    if (ids.length === 0) {
+    try {
+      const response = await fetch("/api/bookings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ busId: Number(busId), seatIds }),
+      });
+      if (response.status === 401) {
+        window.location.href = `/login?next=${encodeURIComponent(next)}`;
+        return;
+      }
+      const body = (await response.json()) as { error?: string; bookings?: { id: number }[] };
+      if (!response.ok) {
+        setError(body.error ?? "Rezervasyon alınamadı.");
+        return;
+      }
+      const ids = (body.bookings ?? []).map((booking) => booking.id).filter((id) => Number.isInteger(id));
+      if (ids.length === 0) {
+        setError("Rezervasyon alınamadı.");
+        return;
+      }
+      router.push(`/reservations/confirmation?ids=${ids.join(",")}`);
+    } catch {
       setError("Rezervasyon alınamadı.");
-      return;
+    } finally {
+      setPending(false);
     }
-    router.push(`/reservations/confirmation?ids=${ids.join(",")}`);
   }
 
   return (

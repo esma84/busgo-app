@@ -1,16 +1,13 @@
-import { listUserBookings, toReservation } from "@/src/lib/bookings";
 import { auth } from "@/src/lib/auth";
+import {
+  BookingError,
+  bookingRequestSchema,
+  createBookings,
+  type BookingTx,
+} from "@/src/lib/booking-request";
+import { listUserBookings } from "@/src/lib/bookings";
 import { prisma } from "@/src/lib/prisma";
 import { headers } from "next/headers";
-
-class BookingError extends Error {
-  status: number;
-
-  constructor(message: string, status: number) {
-    super(message);
-    this.status = status;
-  }
-}
 
 async function sessionUserId() {
   const session = await auth.api.getSession({ headers: await headers() });
@@ -33,58 +30,26 @@ export async function POST(request: Request) {
     return Response.json({ error: "Giriş gerekli" }, { status: 401 });
   }
 
-  const body = (await request.json()) as { busId?: number; seatIds?: number[] };
-  const busId = Number(body.busId);
-  const seatIds = [
-    ...new Set((body.seatIds ?? []).filter((id) => Number.isInteger(id) && id > 0)),
-  ];
-  if (!Number.isInteger(busId) || seatIds.length === 0) {
+  let json: unknown;
+  try {
+    json = await request.json();
+  } catch {
+    return Response.json({ error: "Geçersiz istek." }, { status: 400 });
+  }
+
+  const parsed = bookingRequestSchema.safeParse(json);
+  if (!parsed.success) {
     return Response.json({ error: "Koltuk seçin" }, { status: 400 });
   }
 
   try {
-    const bookings = await prisma.$transaction(async (tx) => {
-      const seats = await tx.seat.findMany({
-        where: { id: { in: seatIds }, busId },
-      });
-      if (seats.length !== seatIds.length) {
-        throw new BookingError("Seçilen koltuklar bu sefere ait değil.", 400);
-      }
-
-      const createdIds: number[] = [];
-      for (const seat of seats) {
-        const reserved = await tx.seat.updateMany({
-          where: { id: seat.id, busId, isBooked: false },
-          data: { isBooked: true },
-        });
-        if (reserved.count !== 1) {
-          throw new BookingError("Bu koltuklardan biri dolu.", 409);
-        }
-
-        // Status is stored as text. Prisma's enum write casts to a BookingStatus
-        // type that this database does not have, so the insert is explicit SQL.
-        const now = new Date();
-        const inserted = await tx.$queryRaw<{ id: number }[]>`
-          INSERT INTO "Booking" ("bookingDate", "status", "userId", "seatId", "createdAt", "updatedAt")
-          VALUES (${now}, ${"confirmed"}, ${userId}, ${seat.id}, ${now}, ${now})
-          RETURNING id
-        `;
-        createdIds.push(inserted[0].id);
-      }
-
-      const created = await tx.booking.findMany({
-        where: { id: { in: createdIds } },
-        include: {
-          seat: {
-            include: {
-              bus: { include: { route: true } },
-            },
-          },
-        },
-        orderBy: { id: "asc" },
-      });
-      return created.map(toReservation);
-    });
+    const bookings = await prisma.$transaction((tx) =>
+      createBookings(asBookingTx(tx), {
+        userId,
+        busId: parsed.data.busId,
+        seatIds: parsed.data.seatIds,
+      }),
+    );
 
     return Response.json({ bookings });
   } catch (error) {
@@ -93,4 +58,20 @@ export async function POST(request: Request) {
     }
     return Response.json({ error: "Rezervasyon alınamadı." }, { status: 500 });
   }
+}
+
+function asBookingTx(tx: Parameters<Parameters<typeof prisma.$transaction>[0]>[0]): BookingTx {
+  return {
+    bus: {
+      findUnique: (args) => tx.bus.findUnique(args),
+    },
+    seat: {
+      findMany: (args) => tx.seat.findMany(args),
+      updateMany: (args) => tx.seat.updateMany(args),
+    },
+    $queryRaw: (query, ...values) => tx.$queryRaw(query, ...values),
+    booking: {
+      findMany: (args) => tx.booking.findMany(args),
+    },
+  };
 }
