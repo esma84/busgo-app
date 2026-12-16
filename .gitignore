@@ -40,6 +40,14 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# generated Prisma 7 client used by Better Auth
+/src/generated
+/.prisma7/node_modules
+
+# Supabase CLI local state
+supabase/.temp
+supabase/.env
 node_modules/
 dist/
 .env
