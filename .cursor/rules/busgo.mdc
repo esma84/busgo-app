@@ -1,0 +1,71 @@
+---
+description: BusGo TypeScript, React, Tailwind, API, Zod, and Prisma standards
+alwaysApply: true
+---
+
+# BusGo
+
+These rules apply to the BusGo app.
+
+## TypeScript
+
+Keep `"strict": true` in `tsconfig.json`. Do not add `any`, `@ts-ignore`, or non-null assertions to silence the checker.
+
+```ts
+// ❌ BAD
+const price: any = body.price;
+
+// ✅ GOOD
+const price: number = body.price;
+```
+
+## React
+
+Write function components only. Do not add class components.
+
+```tsx
+// ❌ BAD
+class SeatMap extends React.Component {}
+
+// ✅ GOOD
+export function SeatMap() {
+  return null;
+}
+```
+
+## Tailwind
+
+Style with Tailwind utility classes. Do not add CSS modules, styled-components, or new stylesheets. Keep the existing red and black palette.
+
+## API routes
+
+Add HTTP handlers only under `app/api`.
+
+```txt
+❌ pages/api/bookings.ts
+✅ app/api/bookings/route.ts
+```
+
+## Validation
+
+Validate data from the user or from an API with Zod before using it.
+
+```ts
+// ❌ BAD
+const seatIds = body.seatIds as number[];
+
+// ✅ GOOD
+const body = bookingSchema.parse(await request.json());
+```
+
+## Prisma
+
+Reach the database only through `src/lib/db.ts`. Do not construct `PrismaClient` in a route, component, or another module.
+
+```ts
+// ❌ BAD
+const prisma = new PrismaClient();
+
+// ✅ GOOD
+import { db } from "@/lib/db";
+```
