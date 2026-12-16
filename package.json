@@ -10,7 +10,7 @@
     "contract:emit": "prisma contract emit",
     "auth:generate": "npm --prefix .prisma7 exec -- prisma generate",
     "seed:demo": "tsx scripts/seed-demo-user.ts",
-    "test": "tsx --test src/lib/safe-next.test.ts src/lib/booking-request.test.ts",
+    "test": "tsx --test src/lib/safe-next.test.ts src/lib/booking-request.test.ts src/lib/search-date.test.ts",
     "studio": "prisma studio --no-browser"
   },
   "dependencies": {

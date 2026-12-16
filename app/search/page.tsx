@@ -1,7 +1,11 @@
 "use client";
 
+import { SearchDateField } from "@/components/SearchDateField";
 import { SiteHeader } from "@/components/SiteHeader";
+import { isSearchDateAllowed, searchDateWindow } from "@/src/lib/search-date";
 import { useState } from "react";
+
+const dateHint = "Bugünden itibaren en fazla bir ay.";
 
 type BusResult = {
   id: number;
@@ -24,7 +28,9 @@ function clock(value: string) {
 export default function SearchPage() {
   const [from, setFrom] = useState("Istanbul");
   const [to, setTo] = useState("Ankara");
-  const [date, setDate] = useState("2026-12-20");
+  const [date, setDate] = useState(() =>
+    isSearchDateAllowed("2026-12-20") ? "2026-12-20" : searchDateWindow().min,
+  );
   const [buses, setBuses] = useState<BusResult[]>([]);
   const [message, setMessage] = useState("");
   const [pending, setPending] = useState(false);
@@ -93,13 +99,8 @@ export default function SearchPage() {
             />
           </Field>
           <Field label="Tarih">
-            <input
-              required
-              type="date"
-              value={date}
-              onChange={(event) => setDate(event.target.value)}
-              className={fieldClass}
-            />
+            <SearchDateField value={date} onChange={setDate} />
+            <span className="text-xs text-[#a1a1aa]">{dateHint}</span>
           </Field>
           <button
             type="submit"

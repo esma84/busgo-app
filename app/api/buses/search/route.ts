@@ -1,22 +1,38 @@
 import { prisma } from "@/src/lib/prisma";
+import { isSearchDateAllowed } from "@/src/lib/search-date";
+import { z } from "zod";
+
+const searchQuerySchema = z.object({
+  from: z.string().trim().min(1),
+  to: z.string().trim().min(1),
+  date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .refine((value) => isSearchDateAllowed(value), {
+      message: "Tarih bugün ile bir ay sonrası arasında olmalı.",
+    }),
+});
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
-  const from = searchParams.get("from")?.trim() ?? "";
-  const to = searchParams.get("to")?.trim() ?? "";
-  const date = searchParams.get("date")?.trim() ?? "";
-
-  if (!from || !to || !date) {
+  const parsed = searchQuerySchema.safeParse({
+    from: searchParams.get("from") ?? "",
+    to: searchParams.get("to") ?? "",
+    date: searchParams.get("date") ?? "",
+  });
+  if (!parsed.success) {
+    const dateError = parsed.error.issues.find((issue) => issue.path[0] === "date");
     return Response.json(
-      { error: "from, to, and date are required" },
+      {
+        error:
+          dateError?.message ?? "from, to, and date are required",
+      },
       { status: 400 },
     );
   }
 
+  const { from, to, date } = parsed.data;
   const start = new Date(`${date}T00:00:00.000Z`);
-  if (Number.isNaN(start.getTime())) {
-    return Response.json({ error: "date must be YYYY-MM-DD" }, { status: 400 });
-  }
   const end = new Date(start);
   end.setUTCDate(end.getUTCDate() + 1);
 
